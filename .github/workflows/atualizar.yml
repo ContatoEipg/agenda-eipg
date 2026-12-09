@@ -18,8 +18,8 @@ jobs:
         env:
           CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_uSa25fPQ4w3zG5uwx1O9xvmyamTAuW_sK8S4zme7HUR-xSx7tFLfBQ62b_YtYmKM57Bd5nGsKb2/pub?output=csv
 "
-        run: 
-          python3 -c '
+        run: |
+          cat << 'EOF' > gerar.py
           import urllib.request, csv, os
 
           url = os.environ["CSV_URL"].strip()
@@ -28,17 +28,19 @@ jobs:
           reader = csv.reader(lines)
           next(reader, None)
 
-          xml = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<YealinkIPPhoneDirectory>"]
+          xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<YealinkIPPhoneDirectory>']
           for row in reader:
               if len(row) >= 2 and row[0].strip() and row[1].strip():
                   nome = row[0].strip().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                   tel = row[1].strip()
                   xml.append(f"  <DirectoryEntry>\n    <Name>{nome}</Name>\n    <Telephone>{tel}</Telephone>\n  </DirectoryEntry>")
-          xml.append("</YealinkIPPhoneDirectory>")
+          xml.append('</YealinkIPPhoneDirectory>')
 
           with open("contatos.xml", "w", encoding="utf-8") as f:
               f.write("\n".join(xml))
-          '
+          EOF
+          python3 gerar.py
+          rm gerar.py
 
       - name: Salvar arquivo no repositório
         run: |

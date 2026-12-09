@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<YealinkIPPhoneDirectory>
+<CiscoIPPhoneDirectory>
+  <Title>Agenda Corporativa</Title>
+  <Prompt>Selecione um contato</Prompt>
   <DirectoryEntry>
     <Name>Secretária Sede</Name>
     <Telephone>100</Telephone>
@@ -96,4 +98,4 @@
     <Name>Secretária Infantil</Name>
     <Telephone>300</Telephone>
   </DirectoryEntry>
-</YealinkIPPhoneDirectory>
+</CiscoIPPhoneDirectory>

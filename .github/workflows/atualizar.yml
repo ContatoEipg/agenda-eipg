@@ -14,10 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Baixar CSV e Gerar XML
+      - name: Baixar CSV e Gerar XML Cisco
         env:
-          CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_uSa25fPQ4w3zG5uwx1O9xvmyamTAuW_sK8S4zme7HUR-xSx7tFLfBQ62b_YtYmKM57Bd5nGsKb2/pub?output=csv
-"
+          CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_uSa25fPQ4w3zG5uwx1O9xvmyamTAuW_sK8S4zme7HUR-xSx7tFLfBQ62b_YtYmKM57Bd5nGsKb2/pub?output=csv"
         run: |
           cat << 'EOF' > gerar.py
           import urllib.request, csv, os
@@ -28,13 +27,18 @@ jobs:
           reader = csv.reader(lines)
           next(reader, None)
 
-          xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<YealinkIPPhoneDirectory>']
+          xml = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<CiscoIPPhoneDirectory>',
+              '  <Title>Agenda Corporativa</Title>',
+              '  <Prompt>Selecione um contato</Prompt>'
+          ]
           for row in reader:
               if len(row) >= 2 and row[0].strip() and row[1].strip():
-                  nome = row[0].strip().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                  tel = row[1].strip()
+                  nome = row[0].strip().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:32]
+                  tel = row[1].strip()[:32]
                   xml.append(f"  <DirectoryEntry>\n    <Name>{nome}</Name>\n    <Telephone>{tel}</Telephone>\n  </DirectoryEntry>")
-          xml.append('</YealinkIPPhoneDirectory>')
+          xml.append('</CiscoIPPhoneDirectory>')
 
           with open("contatos.xml", "w", encoding="utf-8") as f:
               f.write("\n".join(xml))
@@ -47,5 +51,5 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add contatos.xml
-          git commit -m "Atualiza contatos" || exit 0
+          git commit -m "Atualiza contatos Cisco" || exit 0
           git push

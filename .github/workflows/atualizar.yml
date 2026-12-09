@@ -1,0 +1,46 @@
+name: Atualizar Agenda XML
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Atualiza automaticamente a cada 1 hora
+  workflow_dispatch: # Permite atualizar manualmente com um clique
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar CSV e Gerar XML
+        env:
+          CSV_URL: "COLE_SEU_LINK_CSV_AQUI"
+        run: |
+          python3 -c '
+          import urllib.request, csv, io, os
+
+          url = os.environ["CSV_URL"]
+          req = urllib.request.urlopen(url)
+          lines = [line.decode("utf-8") for line in req.readlines()]
+          reader = csv.reader(lines)
+          next(reader, None) # Pula o cabeçalho (Nome, Telefone)
+
+          # --- PADRÃO YEALINK (Ajuste se for Grandstream/Intelbras) ---
+          xml = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<YealinkIPPhoneDirectory>"]
+          for row in reader:
+              if len(row) >= 2 and row[0].strip() and row[1].strip():
+                  nome = row[0].strip().replace("&", "&amp;")
+                  tel = row[1].strip()
+                  xml.append(f"  <DirectoryEntry>\n    <Name>{nome}</Name>\n    <Telephone>{tel}</Telephone>\n  </DirectoryEntry>")
+          xml.append("</YealinkIPPhoneDirectory>")
+
+          with open("contatos.xml", "w", encoding="utf-8") as f:
+              f.write("\n".join(xml))
+          '
+
+      - name: Salvar arquivo no repositório
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add contatos.xml
+          git commit -m "Atualiza contatos" || exit 0
+          git push

@@ -18,7 +18,7 @@ jobs:
         env:
           CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD_uSa25fPQ4w3zG5uwx1O9xvmyamTAuW_sK8S4zme7HUR-xSx7tFLfBQ62b_YtYmKM57Bd5nGsKb2/pub?output=csv
 "
-        run: |
+        run: 
           python3 -c '
           import urllib.request, csv, os
 
